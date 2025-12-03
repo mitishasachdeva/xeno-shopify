@@ -8,21 +8,15 @@ require('dotenv').config();
 const app = express();
 app.use(cors());
 app.use(express.json());
-
-// Database Connection
 const pool = new Pool({
   connectionString: process.env.DATABASE_URL,
   ssl: { rejectUnauthorized: false }
 });
-
-// Test database connection on startup
 pool.query('SELECT NOW()')
   .then(() => console.log('✅ Database connected successfully'))
   .catch(err => console.error('❌ Database connection error:', err.message));
 
-// ==================== AUTHENTICATION ====================
 
-// Simple JWT-like token generation (for demo purposes)
 const generateToken = (userId, email) => {
   const payload = { userId, email, timestamp: Date.now() };
   return Buffer.from(JSON.stringify(payload)).toString('base64');
@@ -31,7 +25,7 @@ const generateToken = (userId, email) => {
 const verifyToken = (token) => {
   try {
     const decoded = JSON.parse(Buffer.from(token, 'base64').toString());
-    // Token valid for 24 hours
+    
     if (Date.now() - decoded.timestamp > 24 * 60 * 60 * 1000) return null;
     return decoded;
   } catch {
@@ -39,7 +33,7 @@ const verifyToken = (token) => {
   }
 };
 
-// Auth middleware
+
 const authMiddleware = async (req, res, next) => {
   const authHeader = req.headers.authorization;
   if (!authHeader || !authHeader.startsWith('Bearer ')) {
@@ -57,7 +51,6 @@ const authMiddleware = async (req, res, next) => {
   next();
 };
 
-// Register endpoint
 app.post('/api/auth/register', async (req, res) => {
   const { email, password, name } = req.body;
   
